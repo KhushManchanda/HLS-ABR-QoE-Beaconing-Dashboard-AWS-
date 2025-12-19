@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,7 +12,7 @@
       padding: 0;
       box-sizing: border-box;
     }
-    
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
       background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -21,7 +22,7 @@
       justify-content: center;
       padding: 20px;
     }
-    
+
     .container {
       background: rgba(255, 255, 255, 0.95);
       border-radius: 16px;
@@ -30,19 +31,19 @@
       width: 100%;
       padding: 30px;
     }
-    
+
     h1 {
       color: #2d3748;
       margin-bottom: 10px;
       font-size: 28px;
     }
-    
+
     .subtitle {
       color: #718096;
       margin-bottom: 25px;
       font-size: 14px;
     }
-    
+
     .player-wrapper {
       position: relative;
       background: #000;
@@ -50,19 +51,19 @@
       overflow: hidden;
       margin-bottom: 25px;
     }
-    
+
     video {
       width: 100%;
       display: block;
     }
-    
+
     .metrics {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 15px;
       margin-bottom: 20px;
     }
-    
+
     .metric-card {
       background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
       color: white;
@@ -70,7 +71,7 @@
       border-radius: 12px;
       box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
     }
-    
+
     .metric-label {
       font-size: 12px;
       opacity: 0.9;
@@ -78,12 +79,12 @@
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
-    
+
     .metric-value {
       font-size: 24px;
       font-weight: 700;
     }
-    
+
     .beacon-log {
       background: #f7fafc;
       border-radius: 12px;
@@ -91,13 +92,13 @@
       max-height: 200px;
       overflow-y: auto;
     }
-    
+
     .beacon-log h3 {
       color: #2d3748;
       margin-bottom: 15px;
       font-size: 16px;
     }
-    
+
     .beacon-entry {
       font-family: 'Monaco', 'Courier New', monospace;
       font-size: 12px;
@@ -108,15 +109,15 @@
       border-radius: 6px;
       border-left: 3px solid #667eea;
     }
-    
+
     .beacon-entry.error {
       border-left-color: #f56565;
     }
-    
+
     .beacon-entry.success {
       border-left-color: #48bb78;
     }
-    
+
     .status-indicator {
       display: inline-block;
       width: 10px;
@@ -125,17 +126,25 @@
       margin-right: 8px;
       animation: pulse 2s infinite;
     }
-    
+
     .status-indicator.recording {
       background: #48bb78;
     }
-    
+
     @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.5; }
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.5;
+      }
     }
   </style>
 </head>
+
 <body>
   <div class="container">
     <h1>🎬 HLS ABR Player</h1>
@@ -143,11 +152,11 @@
       <span class="status-indicator recording"></span>
       QoE Beaconing Active
     </p>
-    
+
     <div class="player-wrapper">
       <video id="video" controls></video>
     </div>
-    
+
     <div class="metrics">
       <div class="metric-card">
         <div class="metric-label">Current Level</div>
@@ -166,7 +175,7 @@
         <div class="metric-value" id="beaconCount">0</div>
       </div>
     </div>
-    
+
     <div class="beacon-log">
       <h3>📡 Beacon Log</h3>
       <div id="beaconLog"></div>
@@ -176,17 +185,17 @@
   <script>
     // CONFIGURATION
     // TODO: Replace with your CloudFront URL after deployment
-    const HLS_URL = 'REPLACE_WITH_CLOUDFRONT_URL/hls/master.m3u8';
-    
+    const HLS_URL = 'https://d380894crtngzl.cloudfront.net/hls/master.m3u8';
+
     // TODO: Replace with your API Gateway URL after deployment
-    const BEACON_URL = 'REPLACE_WITH_API_GATEWAY_URL/beacon';
-    
+    const BEACON_URL = 'https://ukvht96eaj.execute-api.us-east-1.amazonaws.com/beacon';
+
     // STATE
     let beaconCount = 0;
     let playStartTime = null;
     let firstFrameBeaconed = false;
     let lastLevel = -1;
-    
+
     // ELEMENTS
     const video = document.getElementById('video');
     const currentLevelEl = document.getElementById('currentLevel');
@@ -194,7 +203,7 @@
     const currentTimeEl = document.getElementById('currentTime');
     const beaconCountEl = document.getElementById('beaconCount');
     const beaconLogEl = document.getElementById('beaconLog');
-    
+
     // BEACON SENDER
     function sendBeacon(eventType, data = {}) {
       const beacon = {
@@ -203,24 +212,24 @@
         sessionId: getSessionId(),
         ...data
       };
-      
+
       // Send to backend
       fetch(BEACON_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(beacon)
       })
-      .then(res => res.json())
-      .then(() => {
-        beaconCount++;
-        beaconCountEl.textContent = beaconCount;
-        logBeacon(eventType, data, true);
-      })
-      .catch(err => {
-        logBeacon(eventType, data, false, err.message);
-      });
+        .then(res => res.json())
+        .then(() => {
+          beaconCount++;
+          beaconCountEl.textContent = beaconCount;
+          logBeacon(eventType, data, true);
+        })
+        .catch(err => {
+          logBeacon(eventType, data, false, err.message);
+        });
     }
-    
+
     // SESSION ID (persisted in sessionStorage)
     function getSessionId() {
       let sid = sessionStorage.getItem('streamSessionId');
@@ -230,7 +239,7 @@
       }
       return sid;
     }
-    
+
     // LOG BEACON TO UI
     function logBeacon(eventType, data, success, error) {
       const entry = document.createElement('div');
@@ -238,20 +247,20 @@
       const dataStr = JSON.stringify(data, null, 0).substr(0, 60);
       entry.textContent = `[${new Date().toLocaleTimeString()}] ${eventType} ${dataStr} ${success ? '✓' : '✗ ' + error}`;
       beaconLogEl.insertBefore(entry, beaconLogEl.firstChild);
-      
+
       // Keep only last 10 entries
       while (beaconLogEl.children.length > 10) {
         beaconLogEl.removeChild(beaconLogEl.lastChild);
       }
     }
-    
+
     // FORMAT TIME
     function formatTime(seconds) {
       const m = Math.floor(seconds / 60);
       const s = Math.floor(seconds % 60);
       return `${m}:${s.toString().padStart(2, '0')}`;
     }
-    
+
     // HLS.JS SETUP
     if (Hls.isSupported()) {
       const hls = new Hls({
@@ -259,26 +268,26 @@
         lowLatencyMode: false,
         backBufferLength: 90
       });
-      
+
       hls.loadSource(HLS_URL);
       hls.attachMedia(video);
-      
+
       // MANIFEST PARSED
       hls.on(Hls.Events.MANIFEST_PARSED, () => {
         console.log('✅ Manifest loaded, levels:', hls.levels.length);
       });
-      
+
       // LEVEL SWITCHED
       hls.on(Hls.Events.LEVEL_SWITCHED, (event, data) => {
         const level = data.level;
         const height = hls.levels[level].height;
         const bitrate = (hls.levels[level].bitrate / 1000000).toFixed(1);
-        
+
         currentLevelEl.textContent = `${height}p @ ${bitrate}Mbps`;
-        
+
         if (lastLevel !== -1 && lastLevel !== level) {
-          sendBeacon('rendition_change', { 
-            from: lastLevel, 
+          sendBeacon('rendition_change', {
+            from: lastLevel,
             to: level,
             height,
             bitrate: hls.levels[level].bitrate
@@ -286,7 +295,7 @@
         }
         lastLevel = level;
       });
-      
+
       // ERROR
       hls.on(Hls.Events.ERROR, (event, data) => {
         if (data.fatal) {
@@ -295,7 +304,7 @@
             details: data.details,
             reason: data.reason || 'unknown'
           });
-          
+
           // Try to recover
           switch (data.type) {
             case Hls.ErrorTypes.NETWORK_ERROR:
@@ -310,7 +319,7 @@
           }
         }
       });
-      
+
       // BUFFER UPDATE (for metrics display)
       hls.on(Hls.Events.FRAG_BUFFERED, () => {
         const buffered = video.buffered;
@@ -320,16 +329,16 @@
           bufferLengthEl.textContent = bufferLength.toFixed(1);
         }
       });
-      
+
     } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
       // Native HLS support (Safari)
       video.src = HLS_URL;
     } else {
       alert('HLS not supported in this browser');
     }
-    
+
     // VIDEO EVENTS
-    
+
     // PLAY REQUEST
     video.addEventListener('play', () => {
       if (!playStartTime) {
@@ -338,7 +347,7 @@
         sendBeacon('play_request');
       }
     });
-    
+
     // FIRST FRAME (TTFF)
     video.addEventListener('playing', () => {
       if (!firstFrameBeaconed && playStartTime) {
@@ -347,23 +356,24 @@
         firstFrameBeaconed = true;
       }
     });
-    
+
     // REBUFFER
     video.addEventListener('waiting', () => {
       if (playStartTime && firstFrameBeaconed) {
-        sendBeacon('rebuffer', { 
+        sendBeacon('rebuffer', {
           position: video.currentTime.toFixed(2)
         });
       }
     });
-    
+
     // TIME UPDATE (for display)
     video.addEventListener('timeupdate', () => {
       currentTimeEl.textContent = formatTime(video.currentTime);
     });
-    
+
     // INITIAL LOG
     logBeacon('init', { message: 'Player initialized' }, true);
   </script>
 </body>
+
 </html>

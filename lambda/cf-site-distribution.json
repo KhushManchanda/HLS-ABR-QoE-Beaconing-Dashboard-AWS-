@@ -1,0 +1,41 @@
+{
+  "CallerReference": "site-1766139480",
+  "Comment": "Player and Dashboard Distribution",
+  "Enabled": true,
+  "DefaultRootObject": "player.html",
+  "Origins": {
+    "Quantity": 1,
+    "Items": [
+      {
+        "Id": "site-origin",
+        "DomainName": "khush-site-1766138025.s3.us-east-1.amazonaws.com",
+        "OriginAccessControlId": "E1YWIATQ2I16NO",
+        "S3OriginConfig": {
+          "OriginAccessIdentity": ""
+        }
+      }
+    ]
+  },
+  "DefaultCacheBehavior": {
+    "TargetOriginId": "site-origin",
+    "ViewerProtocolPolicy": "redirect-to-https",
+    "AllowedMethods": {
+      "Quantity": 2,
+      "Items": ["GET", "HEAD"],
+      "CachedMethods": {
+        "Quantity": 2,
+        "Items": ["GET", "HEAD"]
+      }
+    },
+    "Compress": true,
+    "ForwardedValues": {
+      "QueryString": false,
+      "Cookies": {
+        "Forward": "none"
+      }
+    },
+    "MinTTL": 0,
+    "DefaultTTL": 300,
+    "MaxTTL": 3600
+  }
+}

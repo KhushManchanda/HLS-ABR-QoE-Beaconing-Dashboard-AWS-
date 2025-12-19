@@ -1,0 +1,80 @@
+# AWS Credentials - NEVER commit these!
+.aws/
+*.pem
+*.key
+*credentials*
+*secret*
+
+# AWS CloudFormation temporary files
+cf-distribution.json
+cf-site-distribution.json
+current-config.json
+updated-config.json
+dist-config.json
+hls-bucket-policy.json
+site-bucket-policy.json
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Video files - too large for Git
+*.mp4
+*.mov
+*.avi
+*.mkv
+
+# HLS output - generated content
+encoder/hls/
+encoder/sample.mp4
+encoder/sample_5min.mp4
+
+# Lambda deployment packages
+lambda/node_modules/
+lambda/package-lock.json
+lambda/*.zip
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Temporary files
+*.tmp
+*.temp
+tmp/
+temp/
+
+# Build artifacts
+dist/
+build/
+out/
+
+# Node modules (if you add any tooling)
+node_modules/
+
+# Python cache (if you add Python scripts)
+__pycache__/
+*.py[cod]
+*$py.class
+
+# CloudFront invalidation temp files
+invalidation-*.json
