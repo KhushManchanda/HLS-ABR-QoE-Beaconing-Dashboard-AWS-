@@ -317,8 +317,6 @@ HLS ABR + QoE Beaconing Dashboard (AWS)/
 **Cause:** CloudFront not deployed yet or incorrect path.  
 **Fix:** Wait for `aws cloudfront wait distribution-deployed` to complete.
 
-**See full troubleshooting guide:** [infra/troubleshooting.md](infra/troubleshooting.md)
-
 ---
 
 ## Interview Preparation
